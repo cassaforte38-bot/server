@@ -1,0 +1,42 @@
+name: Build Home Assistant patched Music Assistant image
+
+on:
+  push:
+    branches:
+      - haos-stable-2.11.1-snapcast
+    paths:
+      - Dockerfile.haos
+      - music_assistant/providers/snapcast/player.py
+      - .github/workflows/build-haos-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-amd64:
+    name: Build and publish linux/amd64 image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push patched image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.haos
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/cassaforte38-bot/music-assistant-haos:2.11.1-snapcast1
+          labels: |
+            org.opencontainers.image.source=https://github.com/cassaforte38-bot/server
+            org.opencontainers.image.description=Music Assistant 2.11.1 with the tested Snapcast startup wait fix
