@@ -432,9 +432,7 @@ class SnapCastPlayer(PlayerProtocol):
         if player_group.stream == ma_stream.stream_id:
             # leaving the stream drops the old audio the clients still have buffered
             await player_group.set_stream("default")
-
-        # Wait for FFmpeg to start before assigning the stream, including after Stop.
-        await ma_stream.wait_for_started(timeout_sec=5)
+            await ma_stream.wait_for_started(timeout_sec=5)
 
         # if no announcement is playing we activate the stream now, otherwise it
         # will be activated by play_announcement when the announcement is over.
