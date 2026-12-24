@@ -1,7 +1,7 @@
 name: Music Assistant Snapcast Fix
-version: 2.11.1-snapcast2
+version: 2.11.1-snapcast3
 slug: music_assistant_snapcast
-description: Music Assistant 2.11.1 with the original upstream Snapcast play_media flow restored
+description: Music Assistant 2.11.1 with Snapcast first-audio startup wait and fresh TCP source after Stop
 url: https://github.com/cassaforte38-bot/server
 arch:
   - amd64
