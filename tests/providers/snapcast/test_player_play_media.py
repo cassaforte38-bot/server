@@ -5,12 +5,23 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from music_assistant.providers.snapcast.player import SnapCastPlayer
 
 
-async def test_play_media_on_the_attached_stream_detaches_until_the_new_run_started() -> None:
-    """Play on the stream the group is on detaches the group until the new run started."""
-    group = SimpleNamespace(name="player_1", stream="music-1", clients=[])
+@pytest.mark.parametrize(
+    ("initial_stream", "expected_set_streams"),
+    [
+        ("music-1", ["default", "music-1"]),
+        ("default", ["music-1"]),
+    ],
+)
+async def test_play_media_waits_for_the_new_run_before_attaching(
+    initial_stream: str, expected_set_streams: list[str]
+) -> None:
+    """Play waits on both replay and first attachment from the default stream."""
+    group = SimpleNamespace(name="player_1", stream=initial_stream, clients=[])
     set_streams: list[str] = []
 
     async def set_stream(stream_id: str) -> None:
@@ -40,4 +51,4 @@ async def test_play_media_on_the_attached_stream_detaches_until_the_new_run_star
     await player.play_media(MagicMock())
 
     assert stream_on_start == ["default"]
-    assert set_streams == ["default", "music-1"]
+    assert set_streams == expected_set_streams
