@@ -1,6 +1,10 @@
-# Music Assistant — Snapcast startup fix (Home Assistant add-on)
+# Music Assistant — restored upstream Snapcast flow (Home Assistant add-on)
 
-This add-on runs the official Music Assistant Server 2.11.1 image with the narrowly scoped Snapcast startup fix from commit `c2dc276ccdf68b19bc9cd7aaaabe6b34d54af47e`.
+This add-on runs the official Music Assistant Server 2.11.1 image with
+`music_assistant/providers/snapcast/player.py` restored to the upstream 2.11.1
+`play_media` flow. The experimental unconditional `wait_for_started` call is removed.
+The Snapcast stream lifecycle module (`ma_stream.py`) and Music Assistant's audio
+processing/filter pipeline are not changed by this restoration.
 
 ## Important migration warning
 
@@ -10,6 +14,6 @@ Before switching, make a fresh Home Assistant add-on backup of the official Musi
 
 ## Image
 
-`ghcr.io/cassaforte38-bot/music-assistant-haos:2.11.1-snapcast1`
+`ghcr.io/cassaforte38-bot/music-assistant-haos:2.11.1-snapcast2`
 
 Only `linux/amd64` is published by this build.

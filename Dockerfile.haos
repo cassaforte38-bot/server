@@ -1,5 +1,5 @@
-# Custom Home Assistant image: unchanged Music Assistant 2.11.1 runtime
-# with only the tested Snapcast first-Play startup fix applied.
+# Custom Home Assistant image: official Music Assistant 2.11.1 runtime
+# with Snapcast player.py restored to the upstream 2.11.1 play_media flow.
 FROM ghcr.io/music-assistant/server:2.11.1
 
 COPY music_assistant/providers/snapcast/player.py /tmp/snapcast-player.py
@@ -12,6 +12,6 @@ RUN set -eux; \
     /app/venv/bin/python -m py_compile \
       "$SITE_PACKAGES/music_assistant/providers/snapcast/player.py"
 
-LABEL org.opencontainers.image.title="Music Assistant 2.11.1 - Snapcast startup fix" \
+LABEL org.opencontainers.image.title="Music Assistant 2.11.1 - upstream Snapcast play_media flow" \
       org.opencontainers.image.source="https://github.com/cassaforte38-bot/server" \
-      org.opencontainers.image.description="Official Music Assistant 2.11.1 image with only the tested Snapcast first-Play wait patch."
+      org.opencontainers.image.description="Official Music Assistant 2.11.1 image with the Snapcast play_media flow restored to upstream 2.11.1 semantics."
