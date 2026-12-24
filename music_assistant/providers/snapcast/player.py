@@ -310,11 +310,13 @@ class SnapCastPlayer(PlayerProtocol):
         ma_stream = self.active_snap_ma_stream
         await player_group.set_stream("default")
         if ma_stream:
-            # a stream other groups still play (e.g. a universal group) stops once unused
+            # A stream shared by other groups must remain alive for those groups.
+            # Once the last group leaves, remove the stream and its TCP source entirely:
+            # the next Play will register a fresh source instead of reusing a stale listener.
             if not any(
                 grp.stream == ma_stream.stream_id for grp in self.snap_provider._snapserver.groups
             ):
-                ma_stream.request_stop_stream()
+                await self.snap_provider.delete_ma_stream(ma_stream.stream_name)
             return
 
         self.poke_player_update()
@@ -432,7 +434,10 @@ class SnapCastPlayer(PlayerProtocol):
         if player_group.stream == ma_stream.stream_id:
             # leaving the stream drops the old audio the clients still have buffered
             await player_group.set_stream("default")
-            await ma_stream.wait_for_started(timeout_sec=5)
+
+        # Wait on every Play, including when Stop left the group on "default".
+        # This prevents Snapcast from being attached before the FFmpeg run starts.
+        await ma_stream.wait_for_started(timeout_sec=5)
 
         # if no announcement is playing we activate the stream now, otherwise it
         # will be activated by play_announcement when the announcement is over.
