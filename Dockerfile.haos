@@ -1,17 +1,11 @@
 # Custom Home Assistant image: official Music Assistant 2.11.1 runtime
-# with Snapcast player.py restored to the upstream 2.11.1 play_media flow.
+# with Snapcast first-start wait and TCP source recreation after Stop.
 FROM ghcr.io/music-assistant/server:2.11.1
 
 COPY music_assistant/providers/snapcast/player.py /tmp/snapcast-player.py
 
-RUN set -eux; \
-    SITE_PACKAGES="$("/app/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; \
-    install -m 0644 /tmp/snapcast-player.py \
-      "$SITE_PACKAGES/music_assistant/providers/snapcast/player.py"; \
-    rm /tmp/snapcast-player.py; \
-    /app/venv/bin/python -m py_compile \
-      "$SITE_PACKAGES/music_assistant/providers/snapcast/player.py"
+RUN set -eux; SITE_PACKAGES="$("/app/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"; install -m 0644 /tmp/snapcast-player.py "$SITE_PACKAGES/music_assistant/providers/snapcast/player.py"; rm /tmp/snapcast-player.py; /app/venv/bin/python -m py_compile "$SITE_PACKAGES/music_assistant/providers/snapcast/player.py"
 
-LABEL org.opencontainers.image.title="Music Assistant 2.11.1 - upstream Snapcast play_media flow" \
+LABEL org.opencontainers.image.title="Music Assistant 2.11.1 - Snapcast source lifecycle fix" \
       org.opencontainers.image.source="https://github.com/cassaforte38-bot/server" \
-      org.opencontainers.image.description="Official Music Assistant 2.11.1 image with the Snapcast play_media flow restored to upstream 2.11.1 semantics."
+      org.opencontainers.image.description="Official Music Assistant 2.11.1 with a first-start wait and Snapcast TCP source recreation after Stop."
