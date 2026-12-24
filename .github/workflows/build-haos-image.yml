@@ -1,4 +1,4 @@
-name: Build Home Assistant Music Assistant restored Snapcast image
+name: Build Home Assistant Music Assistant Snapcast source lifecycle image
 
 on:
   push:
@@ -29,14 +29,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push restored image
+      - name: Build and push Snapcast source lifecycle image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Dockerfile.haos
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/cassaforte38-bot/music-assistant-haos:2.11.1-snapcast2
+          tags: ghcr.io/cassaforte38-bot/music-assistant-haos:2.11.1-snapcast3
           labels: |
             org.opencontainers.image.source=https://github.com/cassaforte38-bot/server
-            org.opencontainers.image.description=Music Assistant 2.11.1 with upstream Snapcast play_media flow restored
+            org.opencontainers.image.description=Music Assistant 2.11.1 with Snapcast startup wait and source recreation after Stop
